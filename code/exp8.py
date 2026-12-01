@@ -8,8 +8,7 @@ for r in range(rows + 1):
     for c in range(cols + 1):
         if (r + c) % 2 == 0:
             board[r*sq:(r+1)*sq, c*sq:(c+1)*sq] = 0
-board = cv2.copyMakeBorder(board, 60, 60, 60, 60,
-                           cv2.BORDER_CONSTANT, value=255)
+board = cv2.copyMakeBorder(board, 60, 60, 60, 60, cv2.BORDER_CONSTANT, value=255)
 
 W, H = 640, 480
 K_true = np.array([[700, 0, 320], [0, 700, 240], [0, 0, 1]], np.float64)
@@ -37,8 +36,7 @@ for i in range(12):
 
 print(f"Chessboard detected in {len(views)} / 12 images")
 
-rms, K, dist, rvecs, tvecs = cv2.calibrateCamera(
-    obj_pts, img_pts, (W, H), None, None)
+rms, K, dist, rvecs, tvecs = cv2.calibrateCamera(obj_pts, img_pts, (W, H), None, None)
 print("\nRMS reprojection error :", round(rms, 4), "pixels")
 print("\nEstimated camera matrix K:")
 print(np.round(K, 2))
@@ -49,8 +47,7 @@ print("\nDistortion coefficients:", np.round(dist.ravel(), 4))
 errs = []
 for o, p, r, t in zip(obj_pts, img_pts, rvecs, tvecs):
     proj, _ = cv2.projectPoints(o, r, t, K, dist)
-    d = cv2.norm(p.reshape(-1, 2), proj.reshape(-1, 2), cv2.NORM_L2)
-    errs.append(d / len(proj))
+    errs.append(cv2.norm(p.reshape(-1, 2), proj.reshape(-1, 2), cv2.NORM_L2) / len(proj))
 print("Mean error per image   :", np.round(errs, 3))
 
 vis = cv2.cvtColor(views[0], cv2.COLOR_GRAY2RGB)
@@ -61,7 +58,5 @@ ax[0].set_title("Detected corners (view 1)")
 ax[0].axis("off")
 ax[1].bar(range(1, len(errs) + 1), errs, color="teal")
 ax[1].set_title("Reprojection error per image")
-ax[1].set_xlabel("image")
-ax[1].set_ylabel("pixels")
-plt.tight_layout()
+ax[1].set_xlabel("image"); ax[1].set_ylabel("pixels")
 plt.show()

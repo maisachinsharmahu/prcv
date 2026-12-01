@@ -40,13 +40,11 @@ h, w = img.shape[:2]
 
 src = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
 dst = np.float32([[60, 40], [w - 40, 0], [w - 110, h - 20], [20, h - 80]])
-
 H = cv2.getPerspectiveTransform(src, dst)
 warped = cv2.warpPerspective(img, H, (w, h))
 
 print("Homography matrix H (3x3):")
 print(np.round(H, 4))
-
 p = H @ np.array([w - 1, h - 1, 1.0])
 print("Corner (w-1, h-1) maps to:", np.round(p[:2] / p[2], 2))
 
@@ -63,7 +61,6 @@ axes[2].imshow(restored)
 axes[2].set_title("Restored using inverse H")
 for a in axes:
     a.axis("off")
-plt.tight_layout()
 plt.show()
 ```
 

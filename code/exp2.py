@@ -1,14 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def cost(w):
-    return (w - 5) ** 2 + 2
+cost = lambda w: (w - 5) ** 2 + 2
+grad = lambda w: 2 * (w - 5)
 
-def grad(w):
-    return 2 * (w - 5)
-
-def gradient_descent(w0, lr, steps):
-    w = w0
+def gradient_descent(w, lr, steps):
     path = [w]
     for _ in range(steps):
         w = w - lr * grad(w)
@@ -34,11 +30,8 @@ ax[0].plot(w_axis, cost(w_axis), color="gray")
 ax[0].plot(path, cost(path), "o-", color="crimson", label="descent path")
 ax[0].set_title("Path taken on the cost curve")
 ax[0].set_xlabel("w"); ax[0].set_ylabel("J(w)"); ax[0].legend()
-
 for rate in [0.05, 0.2, 0.45]:
-    p = gradient_descent(w_start, rate, 30)
-    ax[1].plot(cost(p), label=f"learning rate = {rate}")
+    ax[1].plot(cost(gradient_descent(w_start, rate, 30)), label=f"learning rate = {rate}")
 ax[1].set_title("Cost vs iterations for different learning rates")
 ax[1].set_xlabel("iteration"); ax[1].set_ylabel("J(w)"); ax[1].legend()
-plt.tight_layout()
 plt.show()
