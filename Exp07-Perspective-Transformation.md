@@ -26,7 +26,7 @@ $$ u = \frac{x'}{w'}, v = \frac{y'}{w'} $$
 2. Choose four new positions as destination points.
 3. Compute H using cv2.getPerspectiveTransform().
 4. Warp the image using cv2.warpPerspective() and check one corner using H.
-5. Apply the inverse of H to recover the original image and display all three images.
+5. Display the original and the warped image.
 
 ## 💻 Code
 
@@ -41,25 +41,15 @@ h, w = img.shape[:2]
 src = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
 dst = np.float32([[60, 40], [w - 40, 0], [w - 110, h - 20], [20, h - 80]])
 H = cv2.getPerspectiveTransform(src, dst)
-warped = cv2.warpPerspective(img, H, (w, h))
+print("homography H:\n", H.round(4))
 
-print("Homography matrix H (3x3):")
-print(np.round(H, 4))
-p = H @ np.array([w - 1, h - 1, 1.0])
-print("Corner (w-1, h-1) maps to:", np.round(p[:2] / p[2], 2))
+p = H @ [w - 1, h - 1, 1]
+print("corner (w-1, h-1) maps to:", (p[:2] / p[2]).round(2))
 
-restored = cv2.warpPerspective(warped, np.linalg.inv(H), (w, h))
-
-fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
-axes[0].imshow(img)
-axes[0].scatter(src[:, 0], src[:, 1], c="red", s=40)
-axes[0].set_title("Original + source points")
-axes[1].imshow(warped)
-axes[1].scatter(dst[:, 0], dst[:, 1], c="lime", s=40)
-axes[1].set_title("Perspective transformed")
-axes[2].imshow(restored)
-axes[2].set_title("Restored using inverse H")
-for a in axes:
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].imshow(img); ax[0].set_title("Original")
+ax[1].imshow(cv2.warpPerspective(img, H, (w, h))); ax[1].set_title("Perspective transformed")
+for a in ax:
     a.axis("off")
 plt.show()
 ```
@@ -67,18 +57,18 @@ plt.show()
 ## 🖥️ Output
 
 ```text
-Homography matrix H (3x3):
-[[ 4.509e-01 -1.328e-01  6.000e+01]
+homography H:
+ [[ 4.509e-01 -1.328e-01  6.000e+01]
  [-8.890e-02  6.130e-01  4.000e+01]
  [-8.000e-04  0.000e+00  1.000e+00]]
-Corner (w-1, h-1) maps to: [341. 280.]
+corner (w-1, h-1) maps to: [341. 280.]
 ```
 
 <p align="center"><img src="images/exp7_fig1.png" width="720" alt="Figure" /></p>
 
 ## ✅ Result
 
-The image was warped to a new viewpoint using the 3 × 3 homography matrix, and applying the inverse matrix restored the original view.
+The image was warped to a new viewpoint using the 3 × 3 homography matrix H, and the corner (w−1, h−1) of the image moved to (341, 280).
 
 ## 🎤 Viva Questions
 

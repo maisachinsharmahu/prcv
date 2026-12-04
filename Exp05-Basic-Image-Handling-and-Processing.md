@@ -19,7 +19,7 @@ A digital image is stored as a matrix of pixel values. A colour image has three 
 ## 🪜 Algorithm / Steps
 
 1. Read sample.jpg with cv2.imread() and convert it from BGR to RGB.
-2. Print the shape, data type and one pixel value of the image.
+2. Print the shape and one pixel value of the image.
 3. Convert it to grayscale and resize it to 200 × 200.
 4. Rotate it by 45° with getRotationMatrix2D() and warpAffine(), flip it horizontally, crop a region and apply a Gaussian blur.
 5. Display all the results together in one figure.
@@ -28,55 +28,43 @@ A digital image is stored as a matrix of pixel values. A colour image has three 
 
 ```python
 import cv2
-import numpy as np
 import matplotlib.pyplot as plt
 
-img_bgr = cv2.imread("sample.jpg")
-img = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+bgr = cv2.imread("sample.jpg")
+img = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 h, w = img.shape[:2]
-print("Image shape  :", img.shape, "(height, width, channels)")
-print("Data type    :", img.dtype)
-print("Pixel [100,100] (R,G,B):", img[100, 100])
+print("shape:", img.shape, "| pixel [100, 100]:", img[100, 100])
 
-gray    = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
 resized = cv2.resize(img, (200, 200))
 rotated = cv2.warpAffine(img, cv2.getRotationMatrix2D((w // 2, h // 2), 45, 1.0), (w, h))
 flipped = cv2.flip(img, 1)
 cropped = img[50:250, 100:350]
 blurred = cv2.GaussianBlur(img, (15, 15), 0)
+print("gray:", gray.shape, "| resized:", resized.shape, "| cropped:", cropped.shape)
 
-print("Gray shape   :", gray.shape)
-print("Resized shape:", resized.shape)
-print("Cropped shape:", cropped.shape)
-
-items = [(img, "Original"), (gray, "Grayscale"), (resized, "Resized 200x200"),
-         (rotated, "Rotated 45 deg"), (flipped, "Horizontal flip"),
-         (cropped, "Cropped region"), (blurred, "Gaussian blur")]
+items = [(img, "Original"), (gray, "Grayscale"), (resized, "Resized"), (rotated, "Rotated 45"),
+         (flipped, "Flipped"), (cropped, "Cropped"), (blurred, "Blurred")]
 fig, axes = plt.subplots(2, 4, figsize=(13, 6))
 for ax in axes.ravel():
     ax.axis("off")
 for ax, (im, title) in zip(axes.ravel(), items):
-    ax.imshow(im, cmap="gray" if im.ndim == 2 else None)
-    ax.set_title(title, fontsize=10)
+    ax.imshow(im, cmap="gray" if im.ndim == 2 else None); ax.set_title(title)
 plt.show()
 ```
 
 ## 🖥️ Output
 
 ```text
-Image shape  : (300, 451, 3) (height, width, channels)
-Data type    : uint8
-Pixel [100,100] (R,G,B): [164 113  66]
-Gray shape   : (300, 451)
-Resized shape: (200, 200, 3)
-Cropped shape: (200, 250, 3)
+shape: (300, 451, 3) | pixel [100, 100]: [164 113  66]
+gray: (300, 451) | resized: (200, 200, 3) | cropped: (200, 250, 3)
 ```
 
 <p align="center"><img src="images/exp5_fig1.png" width="720" alt="Figure" /></p>
 
 ## ✅ Result
 
-The image of size 300 × 451 × 3 was successfully read, converted, resized to 200 × 200, rotated by 45°, flipped, cropped to 200 × 250 and blurred.
+The image of size 300 × 451 × 3 was successfully read, converted to grayscale, resized to 200 × 200, rotated by 45°, flipped, cropped to 200 × 250 and blurred.
 
 ## 🎤 Viva Questions
 

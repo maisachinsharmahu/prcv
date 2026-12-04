@@ -21,7 +21,7 @@ $$ N\left(x | \mu , {\sigma }^{2}\right) = \frac{1}{\sqrt{2\pi {\sigma }^{2}}}{e
 ## 🪜 Algorithm / Steps
 
 1. Import NumPy and Matplotlib.
-2. Define the function gaussian_pdf(x, mu, sigma2) using the formula.
+2. Define the function gaussian_pdf(x, mu, var) using the formula.
 3. Create 600 equally spaced values of x between -6 and 6 using linspace().
 4. Plot the curve for three means (variance fixed) and for three variances (mean fixed).
 5. Check numerically that the area under the N(0, 1) curve is 1.
@@ -37,39 +37,30 @@ def gaussian_pdf(x, mu, var):
 
 x = np.linspace(-6, 6, 600)
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-for mu in [-2, 0, 2]:
-    ax[0].plot(x, gaussian_pdf(x, mu, 1.0), label=f"mean = {mu}, var = 1")
-ax[0].set_title("Effect of changing the mean")
-for var in [0.3, 1.0, 3.0]:
-    ax[1].plot(x, gaussian_pdf(x, 0, var), label=f"mean = 0, var = {var}")
-ax[1].set_title("Effect of changing the variance")
-for a in ax:
-    a.set_xlabel("x"); a.set_ylabel("N(x | mean, var)")
-    a.grid(alpha=0.3); a.legend()
+for mu in (-2, 0, 2):
+    ax[0].plot(x, gaussian_pdf(x, mu, 1), label=f"mean = {mu}")
+for var in (0.3, 1, 3):
+    ax[1].plot(x, gaussian_pdf(x, 0, var), label=f"variance = {var}")
+for a, title in zip(ax, ("Effect of the mean", "Effect of the variance")):
+    a.set_title(title); a.legend()
 plt.show()
 
-print("Peak height for different variances (mean = 0):")
-for var in [0.3, 1.0, 3.0]:
-    print(f"  variance = {var:<4} -> N(0 | 0, {var}) = {gaussian_pdf(0, 0, var):.4f}")
-area = np.sum(gaussian_pdf(x, 0, 1.0)) * (x[1] - x[0])
-print(f"Area under N(0,1) curve = {area:.4f}")
+print("peak of N(0, 1):", round(gaussian_pdf(0, 0, 1), 4))
+print("area under N(0, 1):", round(np.sum(gaussian_pdf(x, 0, 1)) * (x[1] - x[0]), 4))
 ```
 
 ## 🖥️ Output
 
 ```text
-Peak height for different variances (mean = 0):
-  variance = 0.3  -> N(0 | 0, 0.3) = 0.7284
-  variance = 1.0  -> N(0 | 0, 1.0) = 0.3989
-  variance = 3.0  -> N(0 | 0, 3.0) = 0.2303
-Area under N(0,1) curve = 1.0000
+peak of N(0, 1): 0.3989
+area under N(0, 1): 1.0
 ```
 
 <p align="center"><img src="images/exp1_fig1.png" width="720" alt="Figure" /></p>
 
 ## ✅ Result
 
-The curve shifted sideways when μ was changed and became narrower or wider when σ² was changed. The peak height equals 1/√(2πσ²), which is 0.3989 for σ² = 1, and the area under N(0, 1) came out as 1.0000.
+The curve shifted sideways when μ was changed and became narrower or wider when σ² was changed. The peak height equals 1/√(2πσ²), which is 0.3989 for σ² = 1, and the area under N(0, 1) came out as 1.0.
 
 ## 🎤 Viva Questions
 

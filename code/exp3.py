@@ -8,31 +8,16 @@ y = 4 + 3 * x + rng.normal(0, 2.0, n)
 
 X = np.column_stack([np.ones(n), x])
 theta = np.zeros(2)
-alpha, epochs = 0.02, 3000
-losses = []
-for _ in range(epochs):
-    error = X @ theta - y
-    theta -= alpha * (X.T @ error) / n
-    losses.append(np.mean(error ** 2) / 2)
+for _ in range(3000):
+    theta -= 0.02 * X.T @ (X @ theta - y) / n
 
-r2 = 1 - np.sum((y - X @ theta) ** 2) / np.sum((y - y.mean()) ** 2)
 theta_ne = np.linalg.inv(X.T @ X) @ X.T @ y
+r2 = 1 - np.sum((y - X @ theta) ** 2) / np.sum((y - y.mean()) ** 2)
+print("gradient descent :", theta.round(4))
+print("normal equation  :", theta_ne.round(4))
+print("R-squared        :", round(r2, 4))
 
-print(f"Learning rate = {alpha}, epochs = {epochs}")
-print(f"Intercept (theta0) by gradient descent : {theta[0]:.4f}")
-print(f"Slope     (theta1) by gradient descent : {theta[1]:.4f}")
-print(f"Intercept / slope by normal equation   : {theta_ne[0]:.4f} / {theta_ne[1]:.4f}")
-print(f"Final cost J = {losses[-1]:.4f}")
-print(f"R-squared    = {r2:.4f}")
-
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-ax[0].plot(losses, color="darkgreen")
-ax[0].set_yscale("log")
-ax[0].set_title("Cost J(theta) per epoch (log scale)")
-ax[0].set_xlabel("epoch"); ax[0].set_ylabel("cost")
-ax[1].scatter(x, y, s=15, label="data")
-xs = np.array([0, 10])
-ax[1].plot(xs, theta[0] + theta[1] * xs, "r", label=f"fit: y = {theta[0]:.2f} + {theta[1]:.2f}x")
-ax[1].set_title("Fitted regression line")
-ax[1].set_xlabel("x"); ax[1].set_ylabel("y"); ax[1].legend()
+plt.scatter(x, y, s=15)
+plt.plot([0, 10], theta[0] + theta[1] * np.array([0, 10]), "r")
+plt.xlabel("x"); plt.ylabel("y"); plt.title("Fitted line")
 plt.show()
